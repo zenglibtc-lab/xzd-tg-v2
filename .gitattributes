@@ -1,0 +1,20 @@
+# 统一换行，避免 Windows/Linux 交叉导致整文件 diff
+* text=auto eol=lf
+
+# 明确二进制，禁止任何文本转换与 diff
+*.png  binary
+*.jpg  binary
+*.jpeg binary
+*.gif  binary
+*.webp binary
+*.parquet binary
+*.pyc  binary
+
+# 语言统计
+*.py   linguist-language=Python
+*.js   linguist-language=JavaScript
+*.md   linguist-documentation
+
+# 生成物统计口径
+data/**    linguist-generated=true
+outputs/** linguist-generated=true

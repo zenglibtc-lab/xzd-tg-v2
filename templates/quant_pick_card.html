@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { background:#F7F8FA; font-family:"PingFang SC","Microsoft YaHei","Segoe UI",-apple-system,sans-serif; color:#111827; -webkit-font-smoothing:antialiased; }
+  #app { width:1200px; background:#F7F8FA; padding:22px 24px 26px; }
+  .card { background:#FFFFFF; border:1px solid #E6E9EF; border-radius:10px; padding:20px 22px 18px;
+      box-shadow:0 1px 2px rgba(17,24,39,.03); margin-bottom:14px; }
+  .header { display:flex; align-items:flex-start; justify-content:space-between; gap:14px; padding-bottom:14px; border-bottom:1px solid #EEF0F4; }
+  .h-left { display:flex; flex-direction:column; gap:5px; }
+  .h-title-row { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+  .h-accent { width:4px; height:22px; border-radius:2px; background:#111827; }
+  .h-title { font-size:21px; font-weight:800; color:#111827; letter-spacing:-.02em; }
+  .mode-pill { font-size:11.5px; font-weight:700; padding:3px 10px; border-radius:6px; }
+  .mode-eod { background:#EFF6FF; color:#1D4ED8; border:1px solid #BFDBFE; }
+  .mode-intra { background:#FFFBEB; color:#B45309; border:1px solid #FDE68A; }
+  .h-sub { font-size:12px; color:#6B7280; }
+  .date-badge { font-size:12px; font-weight:700; color:#111827; background:#F3F4F6; border:1px solid #E5E7EB; border-radius:6px; padding:6px 12px; font-variant-numeric:tabular-nums; white-space:nowrap; }
+  /* 4格温度锚定条 */
+  .kpis { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-top:14px; }
+  .kpi { background:#FAFBFD; border:1px solid #E6E9EF; border-radius:8px; padding:12px 14px; font-variant-numeric:tabular-nums; }
+  .kpi-top { display:flex; justify-content:space-between; align-items:center; font-size:11.5px; color:#6B7280; font-weight:600; }
+  .kpi-val { font-size:21px; font-weight:800; color:#111827; margin-top:5px; letter-spacing:-.02em; }
+  .kpi-sub { font-size:11px; color:#6B7280; margin-top:4px; }
+  .kpi-bar { height:5px; background:#E5E7EB; border-radius:999px; margin-top:7px; overflow:hidden; }
+  .kpi-fill { height:100%; border-radius:999px; }
+  .tag { font-size:10.5px; font-weight:700; padding:2px 7px; border-radius:4px; white-space:nowrap; }
+  .sectitle { display:flex; align-items:center; gap:8px; font-size:15.5px; font-weight:800; color:#111827; letter-spacing:-.01em; }
+  .sectitle::before { content:""; width:3px; height:15px; border-radius:2px; background:#111827; }
+  .sectitle .rt { margin-left:auto; font-size:11px; color:#6B7280; font-weight:500; }
+  /* 三船状态 */
+  .boats3 { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-top:12px; }
+  .bcard { background:#FAFBFD; border:1px solid #E6E9EF; border-radius:9px; padding:13px 15px; display:flex; flex-direction:column; gap:8px; }
+  .bcard.on { background:#FFFFFF; border-color:#D1D5DB; }
+  .b-head { display:flex; justify-content:space-between; align-items:center; }
+  .b-name { font-size:15px; font-weight:800; color:#111827; }
+  .b-pill-on { background:#DCFCE7; color:#15803D; border:1px solid #BBF7D0; font-size:11px; font-weight:700; padding:2.5px 9px; border-radius:5px; }
+  .b-pill-off { background:#F3F4F6; color:#6B7280; border:1px solid #E5E7EB; font-size:11px; font-weight:700; padding:2.5px 9px; border-radius:5px; }
+  .b-sig { font-size:12px; color:#111827; font-weight:600; line-height:1.5; }
+  .b-stat { font-size:11.5px; color:#374151; background:#F3F4F6; border-radius:6px; padding:5px 9px; font-variant-numeric:tabular-nums; }
+  .b-exit { font-size:11px; color:#6B7280; padding-top:6px; border-top:1px dashed #E5E7EB; margin-top:auto; }
+  /* 精选标的 2列 */
+  .picks { display:grid; grid-template-columns:repeat(2,1fr); gap:12px; margin-top:12px; }
+  .pcard { background:#FFFFFF; border:1px solid #E6E9EF; border-radius:9px; padding:14px 16px; display:flex; flex-direction:column; gap:9px; font-variant-numeric:tabular-nums; }
+  .p-top { display:flex; justify-content:space-between; align-items:flex-start; gap:10px; }
+  .p-name { font-size:16.5px; font-weight:800; color:#111827; }
+  .p-code { font-size:12px; font-weight:600; color:#6B7280; margin-left:6px; }
+  .p-px { font-size:19px; font-weight:800; color:#111827; text-align:right; }
+  .p-chg { font-size:11.5px; font-weight:700; text-align:right; margin-top:2px; }
+  .p-tags { display:flex; gap:6px; flex-wrap:wrap; margin-top:5px; }
+  .p-hist { background:#FAFBFD; border:1px solid #EEF0F4; border-radius:6px; padding:6px 10px; display:flex; justify-content:space-between; align-items:center; font-size:11.5px; color:#4B5563; }
+  .p-plan { background:#F8FAFC; border:1px solid #E2E8F0; border-left:3px solid #111827; border-radius:6px; padding:8px 11px; font-size:11.5px; color:#1F2937; display:grid; grid-template-columns:1fr auto; gap:4px 12px; line-height:1.5; }
+  /* 观察池 10只表格 */
+  .wtable { width:100%; border-collapse:collapse; margin-top:10px; font-size:12px; font-variant-numeric:tabular-nums; }
+  .wtable th { font-size:11px; font-weight:700; color:#6B7280; padding:8px 6px; border-bottom:1px solid #E5E7EB; text-align:right; white-space:nowrap; }
+  .wtable th:nth-child(1), .wtable th:nth-child(2), .wtable th:nth-child(3), .wtable th:last-child { text-align:left; }
+  .wtable td { padding:8px 6px; border-bottom:1px solid #F3F4F6; text-align:right; color:#1F2937; }
+  .wtable td:nth-child(1), .wtable td:nth-child(2), .wtable td:nth-child(3), .wtable td:last-child { text-align:left; }
+  .wtable tr:last-child td { border-bottom:none; }
+  /* 底部两栏：80+行业轮动 & 温区×信号矩阵 */
+  .bot2 { display:grid; grid-template-columns:5fr 7fr; gap:14px; }
+  .sbox { border-radius:8px; padding:10px 12px; margin-top:10px; }
+  .sbox-r { background:#FEF2F2; border:1px solid #FECACA; }
+  .sbox-b { background:#EFF6FF; border:1px solid #BFDBFE; }
+  .sbox-g { background:#ECFDF5; border:1px solid #D1FAE5; }
+  .sbox-h { display:flex; justify-content:space-between; font-size:12px; font-weight:800; margin-bottom:7px; }
+  .schips { display:flex; flex-wrap:wrap; gap:6px; }
+  .schip { background:#FFFFFF; border:1px solid rgba(17,24,39,.1); border-radius:5px; padding:3px 8px; font-size:11.5px; font-weight:600; color:#111827; font-variant-numeric:tabular-nums; }
+  .mtable { width:100%; border-collapse:collapse; margin-top:10px; font-size:11.5px; font-variant-numeric:tabular-nums; }
+  .mtable th { font-size:11px; font-weight:700; color:#6B7280; padding:7px 5px; border-bottom:1px solid #E5E7EB; text-align:center; }
+  .mtable th:first-child { text-align:left; }
+  .mtable td { padding:7px 5px; border-bottom:1px solid #F3F4F6; text-align:center; }
+  .mtable td:first-child { text-align:left; font-weight:700; color:#111827; }
+  .curcol { background:#FFF7ED; }
+  .note { font-size:11px; color:#6B7280; margin-top:8px; line-height:1.55; }
+  .footer { display:flex; justify-content:space-between; font-size:11px; color:#6B7280; padding:6px 4px 2px; border-top:1px solid #E5E7EB; margin-top:4px; }
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="card">
+    <div class="header">
+      <div class="h-left">
+        <div class="h-title-row">
+          <div class="h-accent"></div>
+          <div class="h-title">小纵队 · 三船量化选股卡 v4.1</div>
+          <span class="mode-pill" id="p-mode"></span>
+        </div>
+        <div class="h-sub">全A 5224 实证底座 · 温区门控 × 116行业低拥挤轮动 × 单行业分散 × 账户级回撤熔断</div>
+      </div>
+      <div class="date-badge" id="p-date"></div>
+    </div>
+    <div class="kpis" id="p-kpis"></div>
+    <div id="p-ledger" style="margin-top:10px;"></div>
+  </div>
+
+  <div class="card">
+    <div class="sectitle">一、三船开船状态与离场纪律<span class="rt" id="p-calrange">2022–2026 样本内外实证筛选</span></div>
+    <div class="boats3" id="p-boats"></div>
+  </div>
+
+  <div class="card">
+    <div class="sectitle">二、今日精选标的（3–5 只）<span class="rt" id="p-execnote">次日开盘集合竞价确认执行 · 不追高开 &gt;3%</span></div>
+    <div class="picks" id="p-featured"></div>
+  </div>
+
+  <div class="card">
+    <div class="sectitle">三、观察池（最多 10 只）<span class="rt">候选信号备选池 · 严格按止损位风控</span></div>
+    <div id="p-watch"></div>
+  </div>
+
+  <div class="bot2">
+    <div class="card" style="margin-bottom:0;">
+      <div class="sectitle">四、全A 80+ 行业量化轮动<span class="rt" id="p-secmeta">实证多因子</span></div>
+      <div id="p-sectors"></div>
+      <div class="note" id="p-secnote"></div>
+    </div>
+    <div class="card" style="margin-bottom:0;">
+      <div class="sectitle">五、温区 × 信号层实证胜率矩阵<span class="rt" id="p-curzone">当前温区高亮</span></div>
+      <div id="p-matrix"></div>
+      <div class="note" id="p-dropped"></div>
+    </div>
+  </div>
+
+  <div class="footer">
+    <span id="p-footer"></span>
+    <span>仅供个人量化研究与纪律复盘 · 不构成投资建议</span>
+  </div>
+</div>
+
+<script>
+window.__AUDIT_IDS__ = ['p-kpis', 'p-boats', 'p-featured', 'p-watch', 'p-sectors', 'p-matrix'];
+const DATA = /*__DATA__*/{};
+
+const BOARD_CN = { main: "主板", cyb: "创业板", kcb: "科创板", bj: "北交所" };
+const ZONE_STYLE = {
+  "冰点": ["#EFF6FF", "#1D4ED8"],
+  "低温": ["#ECFDF5", "#12805C"],
+  "常温": ["#F3F4F6", "#374151"],
+  "偏热": ["#FFFBEB", "#B45309"],
+  "过热": ["#FEF2F2", "#D93025"],
+};
+
+(function render(){
+  const M = DATA.market || {};
+  const mp = document.getElementById("p-mode");
+  mp.textContent = DATA.mode_label || "";
+  mp.className = "mode-pill " + (DATA.mode === "intraday" ? "mode-intra" : "mode-eod");
+  document.getElementById("p-date").textContent = (DATA.captured_at || DATA.date || "") + (DATA.mode === "intraday" ? " 尾盘实时" : " 收盘确认");
+  document.getElementById("p-execnote").textContent = DATA.mode === "intraday"
+    ? "14:50 尾盘实时口径 · 收盘前分批确认（与收盘回测有盘中滑点）"
+    : "次日开盘集合竞价确认执行 · 不追高开 >3% · 避开一字板";
+
+  // 4格 KPI
+  const zs = ZONE_STYLE[M.zone] || ["#F3F4F6", "#374151"];
+  const zh = M.zone_history || {};
+  const f5 = zh.fwd5 || {}, f20 = zh.fwd20 || {};
+  const tCol = M.temperature >= 80 ? "#D93025" : (M.temperature >= 60 ? "#D97706" : (M.temperature < 20 ? "#1D4ED8" : "#111827"));
+  document.getElementById("p-kpis").innerHTML = `
+    <div class="kpi">
+      <div class="kpi-top"><span>可回放全A温度</span><span class="tag" style="background:${zs[0]};color:${zs[1]};">${M.zone} · ${M.trend}</span></div>
+      <div class="kpi-val" style="color:${tCol};">${Number(M.temperature || 0).toFixed(1)}° <span style="font-size:12px;font-weight:600;color:#6B7280;">5日均 ${Number(M.temp_ma5 || 0).toFixed(1)}°</span></div>
+      <div class="kpi-bar"><div class="kpi-fill" style="width:${Math.max(4, Math.min(100, M.temperature || 0))}%;background:${tCol};"></div></div>
+      <div class="kpi-sub">上涨 ${M.up_ratio}% · 涨停 ${M.n_uplimit} / 跌停 ${M.n_dnlimit} · ${M.amount_yi}亿</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-top"><span>同温区历史胜率</span><span>全A等权</span></div>
+      <div class="kpi-val">5D ${f5.win != null ? f5.win + '%' : '—'} <span style="color:#9CA3AF;font-weight:400;">/</span> 20D ${f20.win != null ? f20.win + '%' : '—'}</div>
+      <div class="kpi-sub">均收益：5D ${f5.mean != null ? (f5.mean >= 0 ? '+' : '') + f5.mean + '%' : '—'} ｜ 20D ${f20.mean != null ? (f20.mean >= 0 ? '+' : '') + f20.mean + '%' : '—'}（样本 ${zh.days || 0}日）</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-top"><span>建议权益上限</span><span>仓位风控</span></div>
+      <div class="kpi-val">${M.zone_cap || 50}%</div>
+      <div class="kpi-sub">MA20上方 ${M.above_ma20}% · MA60上方 ${M.above_ma60}% · 均额比 ${M.vol_ratio}×</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-top"><span>单票仓位上限</span><span>&lt;100万资金</span></div>
+      <div class="kpi-val">${(M.per_stock_pct || 0) === 0 ? '0% (熔断)' : ((M.per_stock_pct > 10) ? ('10%–' + M.per_stock_pct + '%') : ('≤ ' + M.per_stock_pct + '%'))}</div>
+      <div class="kpi-sub">单行业最多1只 · W3超跌硬上限≤8% · 严守止损</div>
+    </div>`;
+
+  // 20日滚动模拟账本与账户级回撤熔断条
+  const L = DATA.ledger;
+  const lEl = document.getElementById("p-ledger");
+  if (lEl && L) {
+    const lTone = L.circuit_breaker_level >= 2
+      ? { bg: "#FEF2F2", bd: "#FECACA", fg: "#B91C1C" }
+      : (L.circuit_breaker_level === 1
+        ? { bg: "#FFFBEB", bd: "#FDE68A", fg: "#B45309" }
+        : { bg: "#F0FDF4", bd: "#BBF7D0", fg: "#15803D" });
+    const retC = (L.cum_ret_pct || 0) >= 0 ? "#D93025" : "#12805C";
+    const ddC = (L.cur_dd_pct || 0) <= -6 ? "#B91C1C" : ((L.cur_dd_pct || 0) <= -3 ? "#B45309" : "#374151");
+    lEl.innerHTML = `<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:8px 13px;border-radius:8px;background:${lTone.bg};border:1px solid ${lTone.bd};font-size:11.5px;font-variant-numeric:tabular-nums;">
+      <div style="display:flex;align-items:center;gap:8px;">
+        <span style="font-weight:800;color:${lTone.fg};">账户风控：${L.circuit_breaker_label}</span>
+        <span style="color:#6B7280;">（红线：单月回撤 -6% 砍半仓 / -10% 停航5日）</span>
+      </div>
+      <div style="color:#374151;font-weight:600;">
+        近${L.window_days || 20}日模拟账本(${L.trade_count || 0}笔)：胜率 <b>${L.win_rate || 0}%</b> · 累计 <b style="color:${retC}">${(L.cum_ret_pct || 0) >= 0 ? '+' : ''}${L.cum_ret_pct || 0}%</b> · 当前回撤 <b style="color:${ddC}">${L.cur_dd_pct || 0}%</b>（最大 ${L.max_dd_pct || 0}%）
+      </div>
+    </div>`;
+  }
+
+  // 三船状态
+  const B = DATA.boats || {};
+  document.getElementById("p-boats").innerHTML = ["short", "swing", "mid"].map(k => {
+    const b = B[k] || {};
+    const sigs = b.signals || [];
+    const activeSigs = sigs.filter(s => s.survived && s.zone_ok);
+    const survivedSigs = sigs.filter(s => s.survived);
+    const pill = b.active ? '<span class="b-pill-on">开船</span>' : '<span class="b-pill-off">休整观望</span>';
+    const sigTxt = activeSigs.length
+      ? activeSigs.map(s => `${s.name}(${s.id} · 今日${s.candidates_today}只)`).join(" / ")
+      : (survivedSigs.length
+          ? `当前「${M.zone}」温区非优势区（有效层：${survivedSigs.map(s => s.name + '[' + (s.good_zones || []).join('/') + ']').join('；')}）`
+          : "本周期全部候选公式未通过 2025–2026 样本外检验，已自动停用");
+    const bestSig = activeSigs[0] || survivedSigs[0];
+    const statTxt = bestSig
+      ? `样本外胜率 <b>${bestSig.oos_stat.win}%</b> · 均收益 <b style="color:${bestSig.oos_stat.mean >= 0 ? '#D93025' : '#12805C'}">${bestSig.oos_stat.mean >= 0 ? '+' : ''}${bestSig.oos_stat.mean}%</b> · 盈亏比 <b>${bestSig.oos_stat.plr}</b>`
+      : "暂无达标信号层，保持空仓等待";
+    const exitTxt = bestSig ? `最优离场：${bestSig.exit_rule}` : "宁缺毋滥，不强行交易";
+    return `<div class="bcard ${b.active ? 'on' : ''}">
+      <div class="b-head"><span class="b-name">${b.boat || k} <span style="font-size:12px;font-weight:600;color:#6B7280;">(${b.horizon || ''})</span></span>${pill}</div>
+      <div class="b-sig">${sigTxt}</div>
+      <div class="b-stat">${statTxt}</div>
+      <div class="b-exit">${exitTxt}</div>
+    </div>`;
+  }).join("");
+
+  // 今日精选 3~5 只
+  const F = DATA.featured || [];
+  const fEl = document.getElementById("p-featured");
+  if (!F.length) {
+    fEl.style.gridTemplateColumns = "1fr";
+    fEl.innerHTML = `<div class="pcard" style="background:#FAFBFD;color:#4B5563;font-size:13px;">今日在「${M.zone}」温区下无同时满足“通过样本外回测 + 匹配当前温区 + 未逼近涨停”的精选标的，系统严格执行宁缺毋滥原则，建议观望或参考下方观察池等待回踩。</div>`;
+  } else {
+    fEl.innerHTML = F.map(x => {
+      const c1 = x.pct1 >= 0 ? "#D93025" : "#12805C";
+      const c20 = x.ret20 >= 0 ? "#D93025" : "#12805C";
+      const ep = x.exit_plan || {};
+      const fundTag = (x.roe_ann != null && x.yoy_np != null) ? `<span class="tag" style="background:#F3F4F6;color:#374151;">ROE ${x.roe_ann}% · 净利${x.yoy_np >= 0 ? '+' : ''}${x.yoy_np}%</span>` : "";
+      return `<div class="pcard">
+        <div class="p-top">
+          <div>
+            <div><span class="p-name">${x.name}</span><span class="p-code">${x.code}</span></div>
+            <div class="p-tags">
+              <span class="tag" style="background:#F3F4F6;color:#374151;">${BOARD_CN[x.board] || x.board}</span>
+              <span class="tag" style="background:#EFF6FF;color:#1D4ED8;">${x.industry} · ${x.industry_score}分</span>
+              <span class="tag" style="background:#111827;color:#FFFFFF;">${x.boat} · ${x.signal_name}</span>
+              ${fundTag}
+            </div>
+          </div>
+          <div>
+            <div class="p-px">¥${Number(x.price).toFixed(2)}</div>
+            <div class="p-chg"><span style="color:${c1}">1D ${x.pct1 >= 0 ? '+' : ''}${x.pct1.toFixed(2)}%</span> · <span style="color:${c20}">20D ${x.ret20 >= 0 ? '+' : ''}${x.ret20.toFixed(1)}%</span></div>
+          </div>
+        </div>
+        <div class="p-hist">
+          <span>「${M.zone}」温区历史同信号（n=${x.zone_n}）</span>
+          <span>胜率 <b style="color:#111827;">${x.zone_win}%</b> · 均收益 <b style="color:${x.zone_mean >= 0 ? '#D93025' : '#12805C'}">${x.zone_mean >= 0 ? '+' : ''}${x.zone_mean}%</b> · 盈亏比 <b>${x.zone_plr}</b></span>
+        </div>
+        <div class="p-plan">
+          <div><b>买入上限：</b>${ep.buy_zone || '—'}${x.stock_cap_pct ? ' · <b>单票≤' + x.stock_cap_pct + '%</b>' : ''}</div>
+          <div style="text-align:right;"><b style="color:#12805C;">硬止损：${ep.stop_loss_px ? ep.stop_loss_px + ' (' + ep.stop_loss_pct + '%)' : '按模型'}</b></div>
+          <div style="grid-column:1 / -1;color:#4B5563;"><b>离场方案：</b>${ep.plan_text || '—'} ｜ 成交额 ${x.amount_yi}亿 · 量比 ${x.vr5}×</div>
+        </div>
+      </div>`;
+    }).join("");
+  }
+
+  // 观察池 10只
+  const W = DATA.watchlist || [];
+  const wEl = document.getElementById("p-watch");
+  if (!W.length) {
+    wEl.innerHTML = '<div class="note">今日暂无额外观察池候选。</div>';
+  } else {
+    wEl.innerHTML = `<table class="wtable"><thead><tr>
+      <th>代码 / 名称</th><th>行业</th><th>船型 / 信号</th><th>最新价</th><th>1日涨跌</th><th>20日涨跌</th><th>成交额</th><th>参考止损</th><th>状态说明</th>
+    </tr></thead><tbody>` + W.map(x => {
+      const c1 = x.pct1 >= 0 ? "#D93025" : "#12805C", c20 = x.ret20 >= 0 ? "#D93025" : "#12805C";
+      const ep = x.exit_plan || {};
+      const stTxt = x.near_limit ? "逼近涨停不追" : (x.zone_ok ? `同温区胜率${x.zone_win}%` : `非${M.zone}优势区·观察`);
+      return `<tr>
+        <td><b>${x.code}</b> ${x.name}</td>
+        <td>${x.industry} <span style="color:#9CA3AF;">${x.industry_score}</span></td>
+        <td><span class="tag" style="background:#F3F4F6;color:#374151;">${x.boat}·${x.signal_name}</span></td>
+        <td style="font-weight:700;">${Number(x.price).toFixed(2)}</td>
+        <td style="color:${c1};font-weight:700;">${x.pct1 >= 0 ? '+' : ''}${x.pct1.toFixed(2)}%</td>
+        <td style="color:${c20};">${x.ret20 >= 0 ? '+' : ''}${x.ret20.toFixed(1)}%</td>
+        <td>${x.amount_yi}亿</td>
+        <td style="color:#12805C;font-weight:600;">${ep.stop_loss_px || '—'}</td>
+        <td style="color:#6B7280;">${stTxt}</td>
+      </tr>`;
+    }).join("") + `</tbody></table>`;
+  }
+
+  // 80+ 行业轮动
+  const S = DATA.sectors || {}, sm = DATA.sector_model_meta || {};
+  const mkS = (cls, titleCol, title, sub, list) => {
+    const chips = (list && list.length)
+      ? list.map(r => `<span class="schip">${r.name} <span style="color:${r.mom20 >= 0 ? '#D93025' : '#12805C'}">${r.mom20 >= 0 ? '+' : ''}${r.mom20}%</span></span>`).join("")
+      : '<span style="font-size:11px;color:#9CA3AF;">今日暂无</span>';
+    return `<div class="sbox ${cls}"><div class="sbox-h" style="color:${titleCol};"><span>${title}</span><span style="font-weight:500;font-size:10.5px;">${sub}</span></div><div class="schips">${chips}</div></div>`;
+  };
+  document.getElementById("p-sectors").innerHTML =
+    mkS("sbox-r", "#D93025", "高赔率轮动（低拥挤 + 低位修复）", "20D实证IC最高", S.strong)
+    + mkS("sbox-b", "#1D4ED8", "低位放量启动（资金刚切换）", "左侧潜伏", S.low_start)
+    + mkS("sbox-g", "#12805C", "拥挤过热回避（5日超涨 / 拥挤≥90%）", "防接最后一棒", S.avoid);
+  const oos20 = sm.oos_20d || {};
+  document.getElementById("p-secmeta").textContent = `${S.total || sm.n_industries || 0} 个全A行业`;
+  document.getElementById("p-secnote").textContent =
+    `实证行业模型 20D 样本外 IC=${oos20.ic != null ? (oos20.ic >= 0 ? '+' : '') + oos20.ic : '—'}（Top-Bot 均差 ${oos20.ls_mean != null ? (oos20.ls_mean >= 0 ? '+' : '') + oos20.ls_mean + '%' : '—'}）`;
+
+  // 温区 × 信号矩阵
+  const MR = DATA.matrix_rows || [], ZONES = ["冰点", "低温", "常温", "偏热", "过热"];
+  document.getElementById("p-curzone").textContent = `当前温区：${M.zone}（高亮列）`;
+  let mh = `<table class="mtable"><thead><tr><th>信号层 (持有期)</th>`
+    + ZONES.map(z => `<th class="${z === M.zone ? 'curcol' : ''}">${z}</th>`).join("")
+    + `<th>OOS均益</th></tr></thead><tbody>`;
+  MR.forEach(r => {
+    mh += `<tr><td>${r.boat}·${r.name} <span style="color:#9CA3AF;font-weight:500;">${r.horizon}D</span></td>`;
+    ZONES.forEach(z => {
+      const c = (r.cells || {})[z] || { n: 0, win: 0, mean: 0 };
+      const isCur = z === M.zone;
+      const col = c.n < 8 ? "#9CA3AF" : (c.mean > 0.3 && c.win >= 48 ? "#D93025" : (c.mean < -0.3 ? "#12805C" : "#4B5563"));
+      const txt = c.n >= 5 ? `<b style="color:${col}">${c.win}%</b><div style="font-size:10px;color:${col};">${c.mean >= 0 ? '+' : ''}${c.mean}%</div>` : '<span style="color:#D1D5DB;">—</span>';
+      mh += `<td class="${isCur ? 'curcol' : ''}">${txt}</td>`;
+    });
+    const oc = r.oos_mean >= 0 ? "#D93025" : "#12805C";
+    mh += `<td style="font-weight:800;color:${oc};">${r.oos_mean >= 0 ? '+' : ''}${r.oos_mean}%</td></tr>`;
+  });
+  mh += "</tbody></table>";
+  document.getElementById("p-matrix").innerHTML = mh;
+
+  const drp = DATA.dropped_signals || [];
+  document.getElementById("p-dropped").textContent = drp.length
+    ? "样本外淘汰公式（已自动停用，不参与选股）：" + drp.map(x => `${x.boat}·${x.name}(OOS ${x.oos_mean >= 0 ? '+' : ''}${x.oos_mean}%)`).join("、")
+    : "全部候选信号均通过样本外检验。";
+
+  const cr = DATA.calibration_range || [];
+  document.getElementById("p-calrange").textContent = cr.length === 2 ? `回测 ${cr[0]} ~ ${cr[1]}（样本外 ≥${DATA.oos_split}）` : "2022–2026 实证校准";
+  document.getElementById("p-footer").textContent = `小纵队量化选股 v4.1 · 基准 ${DATA.captured_at || DATA.date} · 生成 ${DATA.generated_at || ''}`;
+})();
+</script>
+</body>
+</html>

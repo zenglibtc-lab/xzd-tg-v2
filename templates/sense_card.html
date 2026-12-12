@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { background:#F7F8FA; font-family:"PingFang SC","Microsoft YaHei","Segoe UI",-apple-system,sans-serif; color:#111827; -webkit-font-smoothing:antialiased; }
+  .num { font-variant-numeric:tabular-nums; }
+  #app { width:1200px; background:#F7F8FA; padding:22px 24px 26px; }
+  .compbanner { background:#FFFBEB; border:1px solid #FDE68A; color:#92400E; border-radius:8px;
+      padding:9px 14px; font-size:12.5px; font-weight:600; margin-bottom:14px; display:flex; align-items:center; justify-content:space-between; }
+  .card { background:#FFFFFF; border:1px solid #E6E9EF; border-radius:10px; padding:20px 22px 16px;
+      box-shadow:0 1px 2px rgba(17,24,39,.03); margin-bottom:14px; }
+  .titlebar { display:flex; align-items:center; gap:8px; flex-wrap:nowrap; padding-bottom:13px; border-bottom:1px solid #EEF0F4; }
+  .tbar-accent { width:4px; height:20px; border-radius:2px; background:#111827; flex:none; }
+  .tname { font-size:19px; font-weight:800; color:#111827; letter-spacing:-.02em; white-space:nowrap; }
+  .tmid { font-size:11.5px; color:#6B7280; font-weight:500; white-space:nowrap; }
+  .readybar { display:flex; gap:4px; margin-left:auto; align-items:center; flex-wrap:nowrap; }
+  .rchip { font-size:10px; padding:2px 6.5px; border-radius:999px; font-weight:600; display:inline-flex; align-items:center; gap:3.5px; white-space:nowrap; }
+  .rdot { width:5.5px; height:5.5px; border-radius:50%; }
+  .r-ok { background:#F0FDF4; color:#15803D; border:1px solid #DCFCE7; }
+  .r-warn { background:#FFFBEB; color:#B45309; border:1px solid #FEF3C7; }
+  .r-missing { background:#F3F4F6; color:#6B7280; border:1px solid #E5E7EB; }
+  .tdate { font-size:11.5px; color:#6B7280; font-weight:600; margin-left:4px; font-variant-numeric:tabular-nums; white-space:nowrap; }
+  .main { display:flex; margin-top:16px; gap:18px; align-items:stretch; }
+  .gaugebox { width:348px; flex:none; background:#FAFBFD; border:1px solid #EEF0F4; border-radius:10px; padding:14px 14px 12px; display:flex; flex-direction:column; justify-content:space-between; }
+  .ghead { display:flex; justify-content:space-between; align-items:center; font-size:11.5px; color:#6B7280; font-weight:600; margin-bottom:2px; }
+  .side { flex:1; display:flex; flex-direction:column; gap:10px; }
+  .verdict-hero { background:#FAFBFD; border:1px solid #E6E9EF; border-left:3.5px solid #111827; border-radius:8px; padding:13px 15px; }
+  .pillrow { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+  .pill-a { color:#fff; font-size:12px; font-weight:700; border-radius:6px; padding:4px 11px; }
+  .pill-b { font-size:12px; font-weight:700; border-radius:6px; padding:4px 10px; }
+  .pill-c { font-size:12px; font-weight:700; border-radius:6px; padding:4px 11px; background:#111827; color:#FFFFFF; }
+  .replay { background:#F8FAFC; border:1px solid #E2E8F0; border-radius:8px; padding:8px 12px; font-size:12px; color:#1D4ED8; font-weight:600; display:flex; justify-content:space-between; align-items:center; gap:8px; }
+  .replay .fine2 { font-size:10.5px; color:#64748B; font-weight:400; }
+  .whybox { background:#FFFFFF; border:1px solid #E6E9EF; border-radius:8px; padding:11px 14px; }
+  .whybox .lbl { color:#111827; font-weight:700; font-size:12px; text-transform:uppercase; letter-spacing:.03em; }
+  .whybox .p { font-size:13px; color:#374151; margin-top:4px; line-height:1.6; }
+  .whybox .p b { color:#111827; }
+  .fine { font-size:10.5px; color:#9CA3AF; margin-top:6px; }
+  .warn { background:#FFFBEB; border:1px solid #FDE68A; border-radius:8px; padding:8px 12px;
+      font-size:12px; color:#92400E; line-height:1.55; }
+  .sectitle { display:flex; align-items:center; gap:8px; font-size:15.5px; font-weight:800; color:#111827; letter-spacing:-.01em; }
+  .sectitle::before { content:""; width:3px; height:15px; border-radius:2px; background:#111827; flex:none; }
+  .sectitle .rt { margin-left:auto; font-size:11px; color:#6B7280; font-weight:500; font-variant-numeric:tabular-nums; }
+  /* 六因子归因条 */
+  .fgrid { display:grid; grid-template-columns:repeat(6,1fr); gap:10px; margin-top:12px; }
+  .fbox { background:#FAFBFD; border:1px solid #E6E9EF; border-radius:8px; padding:10px 12px; }
+  .fbox .ft { display:flex; justify-content:space-between; font-size:11px; color:#6B7280; font-weight:600; }
+  .fbox .fv { font-size:19px; font-weight:800; margin-top:4px; color:#111827; font-variant-numeric:tabular-nums; }
+  .fbox .fbar { height:5px; background:#E5E7EB; border-radius:999px; margin-top:6px; overflow:hidden; }
+  .fbox .ffill { height:100%; border-radius:999px; }
+  .fbox .fsub { font-size:10.5px; color:#6B7280; margin-top:5px; font-variant-numeric:tabular-nums; }
+  .shadowrow { display:flex; gap:7px; margin-top:10px; flex-wrap:wrap; }
+  .schip { font-size:11px; background:#F3F4F6; border:1px solid #E5E7EB; border-radius:6px; padding:3.5px 9px; color:#374151; font-variant-numeric:tabular-nums; }
+  /* 二维体制与四维配置 */
+  .v3top { display:flex; gap:8px; margin-top:12px; flex-wrap:wrap; align-items:center; }
+  .v3badge { font-size:11.5px; font-weight:700; padding:4.5px 11px; border-radius:6px; }
+  .allocbar { display:flex; height:14px; border-radius:999px; overflow:hidden; margin-top:12px; background:#E5E7EB; gap:2px; }
+  .allocseg { height:100%; display:flex; align-items:center; justify-content:center; color:#fff; font-size:9.5px; font-weight:700; white-space:nowrap; overflow:hidden; }
+  .allocgrid { display:grid; grid-template-columns:repeat(6,1fr); gap:10px; margin-top:10px; }
+  .acell { background:#FAFBFD; border:1px solid #E6E9EF; border-radius:8px; padding:9px 11px; }
+  .acell .an { font-size:11px; color:#4B5563; font-weight:600; display:flex; align-items:center; gap:6px; }
+  .acell .adot { width:8px; height:8px; border-radius:2px; flex:none; }
+  .acell .av { font-size:20px; font-weight:800; color:#111827; margin-top:3px; font-variant-numeric:tabular-nums; }
+  .acell .as { font-size:10.5px; color:#6B7280; margin-top:2px; }
+  /* 隔夜外盘条 & 12大行业三栏导航 */
+  .macrobar { display:flex; gap:7px; flex-wrap:wrap; align-items:center; margin-top:10px; padding:8px 12px; background:#FAFBFD; border:1px solid #E6E9EF; border-radius:8px; font-size:11.5px; }
+  .mchip { background:#FFFFFF; border:1px solid #E5E7EB; border-radius:6px; padding:2.5px 8px; font-weight:600; color:#374151; font-variant-numeric:tabular-nums; }
+  .rcols { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-top:12px; }
+  .rcol { border-radius:8px; padding:11px 13px; }
+  .rcol-g { background:#F0F7FF; border:1px solid #DBEAFE; }
+  .rcol-h { background:#FEF2F2; border:1px solid #FECACA; }
+  .rcol-r { background:#ECFDF5; border:1px solid #D1FAE5; }
+  .rcol .rh { font-size:12.5px; font-weight:800; margin-bottom:7px; display:flex; justify-content:space-between; }
+  .rcol .ritem { font-size:11.5px; color:#1F2937; line-height:1.5; padding:5px 0; border-top:1px solid rgba(17,24,39,.06); font-variant-numeric:tabular-nums; }
+  .rcol .ritem:first-of-type { border-top:none; padding-top:2px; }
+  .rgrid12 { display:grid; grid-template-columns:repeat(6,1fr); gap:8px; margin-top:10px; }
+  .rcell12 { background:#FAFBFD; border:1px solid #E6E9EF; border-radius:8px; padding:7px 9px; font-size:11px; font-variant-numeric:tabular-nums; }
+  /* 中长期持仓路线图（3/6/12个月） */
+  .hsum { margin-top:10px; padding:9px 13px; background:#F8FAFC; border:1px solid #E2E8F0; border-left:3px solid #1D4ED8; border-radius:8px; font-size:12px; color:#1E3A8A; font-weight:600; }
+  .hcols { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-top:10px; }
+  .hcol { background:#FAFBFD; border:1px solid #E6E9EF; border-radius:9px; padding:12px 14px; display:flex; flex-direction:column; gap:6px; }
+  .hcol-good { background:#F8FFFB; border-color:#BBF7D0; }
+  .hcol-info { background:#F8FAFF; border-color:#BFDBFE; }
+  .hcol-warn { background:#FFFDF5; border-color:#FDE68A; }
+  .hcol-danger { background:#FFF9F9; border-color:#FECACA; }
+  .htop { display:flex; align-items:center; justify-content:space-between; gap:6px; }
+  .htitle { font-size:13.5px; font-weight:800; color:#111827; }
+  .hdays { font-size:10.5px; color:#6B7280; font-weight:600; font-variant-numeric:tabular-nums; }
+  .hmid { display:flex; align-items:baseline; justify-content:space-between; gap:8px; padding-bottom:7px; border-bottom:1px solid #E6E9EF; }
+  .heq { font-size:22px; font-weight:800; color:#111827; letter-spacing:-.02em; font-variant-numeric:tabular-nums; }
+  .hstance { font-size:11px; font-weight:700; padding:3px 8px; border-radius:6px; white-space:nowrap; }
+  .hrow { font-size:11.5px; color:#374151; line-height:1.5; }
+  .hrow b { color:#111827; }
+  .hhist { font-size:10.5px; color:#1D4ED8; background:#EFF6FF; border:1px solid #DBEAFE; border-radius:6px; padding:4px 8px; font-weight:600; font-variant-numeric:tabular-nums; }
+  .hcad { font-size:10.5px; color:#6B7280; margin-top:auto; padding-top:5px; border-top:1px dashed #E5E7EB; }
+  .hassets { display:grid; grid-template-columns:repeat(5,1fr); gap:8px; margin-top:10px; }
+  .hacell { background:#FAFBFD; border:1px solid #E6E9EF; border-radius:8px; padding:7px 9px; font-size:11px; font-variant-numeric:tabular-nums; }
+  /* 走势图 */
+  .legend { display:flex; align-items:center; gap:12px; margin:10px 0 4px; font-size:11.5px; color:#6B7280; flex-wrap:wrap;}
+  .legend .li { display:flex; align-items:center; gap:5px; }
+  .legend .dot { width:8px;height:8px;border-radius:50%; }
+  .legend .bar { width:8px;height:8px;border-radius:2px; }
+  .legend .rt { margin-left:auto; color:#6B7280; font-variant-numeric:tabular-nums; }
+  .note { font-size:11px; color:#6B7280; margin-top:8px; line-height:1.55; }
+  /* 六指数 */
+  .idxgrid { display:grid; grid-template-columns:repeat(6,1fr); gap:10px; margin-top:12px; }
+  .idx { background:#FAFBFD; border:1px solid #E6E9EF; border-radius:8px; padding:10px 12px; font-variant-numeric:tabular-nums; }
+  .idx .n { font-size:11.5px; color:#6B7280; font-weight:600; }
+  .idx .row2 { display:flex; flex-direction:column; gap:2px; margin-top:4px; }
+  .idx .c { font-size:17px; font-weight:800; color:#111827; }
+  .idx .p { font-size:12px; font-weight:700; }
+  /* ETF */
+  .btable { width:100%; border-collapse:collapse; margin-top:10px; font-size:12.5px; }
+  .btable th { font-size:11px; font-weight:700; color:#6B7280; padding:8px 6px; border-bottom:1px solid #E5E7EB; text-align:right; white-space:nowrap; }
+  .btable th:first-child { text-align:left; }
+  .btable td { padding:7px 6px; border-bottom:1px solid #F3F4F6; text-align:right; font-variant-numeric:tabular-nums; color:#1F2937; }
+  .btable td:first-child { text-align:left; font-weight:700; color:#111827; white-space:nowrap; }
+  .btable tr:last-child td { border-bottom:none; }
+  .btable tr.sumrow td { border-top:1.5px solid #D1D5DB; font-weight:800; font-size:13px; color:#111827; background:#FAFBFD; }
+  .btable .sub { font-size:10px; color:#9CA3AF; font-weight:500; margin-left:3px; }
+  .btable td.neg { color:#12805C; }
+  .btable td.pos { color:#D93025; }
+  .btable .bar { display:inline-block; height:7px; border-radius:2px; vertical-align:middle; margin-right:5px; opacity:.85; }
+  .ovstrip { display:grid; grid-template-columns:repeat(6,1fr); gap:8px; margin-top:10px; }
+  .ovcell { background:#FAFBFD; border:1px solid #E6E9EF; border-radius:8px; padding:7px 9px; font-size:11px; font-variant-numeric:tabular-nums; }
+  .footer { display:flex; justify-content:space-between; align-items:center; font-size:11px; color:#6B7280; padding:6px 4px 2px; border-top:1px solid #E5E7EB; margin-top:4px; }
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="compbanner" style="display:none;"></div>
+
+  <div class="card">
+    <div class="titlebar">
+      <div class="tbar-accent"></div>
+      <div class="tname">小纵队 · A股大盘温度计 v4.0</div>
+      <div class="tmid" id="d-tmid">量化情绪周期 × 行业轮动 × 跨周期配置</div>
+      <div class="readybar" id="readybar"></div>
+      <div class="tdate"><span id="d-date"></span></div>
+    </div>
+    <div class="main">
+      <div class="gaugebox">
+        <div class="ghead"><span>市场综合温度（0–100°）</span><span id="gzone-tag" style="padding:2px 8px;border-radius:4px;font-size:11px;font-weight:700;">—</span></div>
+        <svg id="gauge" width="320" height="196" viewBox="0 0 320 196"></svg>
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:6px 4px 0;border-top:1px solid #EEF0F4;font-size:11px;font-weight:600;">
+          <span style="color:#1D4ED8;">0° 冰点 · 滴滴滴</span>
+          <span id="gaugefaces" style="color:#6B7280;font-variant-numeric:tabular-nums;"></span>
+          <span style="color:#D93025;">过热 · 哔哔哔 100°</span>
+        </div>
+      </div>
+      <div class="side">
+        <div class="verdict-hero">
+          <div style="font-size:11px;color:#6B7280;font-weight:600;margin-bottom:6px;">今日量化投顾核心研判</div>
+          <div class="pillrow">
+            <div class="pill-a" id="d-pilla"></div>
+            <div class="pill-b" id="d-pillb"></div>
+            <div class="pill-c" id="d-pillc"></div>
+          </div>
+        </div>
+        <div class="replay" id="d-replay"></div>
+        <div class="whybox">
+          <div class="lbl">研判依据</div>
+          <div class="p" id="d-why"></div>
+          <div class="lbl" style="margin-top:9px;">执行纪律</div>
+          <div class="p" id="d-how"></div>
+          <div class="fine" id="d-fine">仅供参考，不构成投资建议</div>
+        </div>
+        <div class="warn" id="d-warn"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" id="v3card">
+    <div class="sectitle">二维体制矩阵与四维资产配置<span class="rt" id="d-v3head">体制 T × 纯情绪 E × ERP 估值锚 · 波动率预算 + 10% 死区</span></div>
+    <div class="v3top" id="v3top"></div>
+    <div id="macrobar"></div>
+    <div class="allocbar" id="allocbar"></div>
+    <div class="allocgrid" id="allocgrid"></div>
+    <div class="note" id="d-v3note"></div>
+  </div>
+
+  <div class="card" id="radarcard">
+    <div class="sectitle">12 大主流行业板块雷达（盯谁 · 拿谁 · 躲谁）<span class="rt" id="d-radarhead">2024–2026 实证寻优 IC=+0.125 动量趋势模型 + 拥挤度红灯</span></div>
+    <div class="rcols" id="radarcols"></div>
+    <div class="rgrid12" id="radargrid12"></div>
+    <div class="note" id="d-radarnote"></div>
+  </div>
+
+  <div class="card" id="horizoncard">
+    <div class="sectitle">中长期持仓路线图（3 个月 · 6 个月 · 12 个月）<span class="rt" id="d-hhead">2020–2026 实证模型 · 区分短期交易与中长期底仓/定投</span></div>
+    <div class="hsum" id="hsum"></div>
+    <div class="hcols" id="hcols"></div>
+    <div class="hassets" id="hassets"></div>
+    <div class="note" id="d-hnote"></div>
+  </div>
+
+  <div class="card">
+    <div class="sectitle">六维因子温度拆解与影子观测<span class="rt" id="d-factorhead">v2.0-open 纯客观可回测口径</span></div>
+    <div class="fgrid" id="factorstrip"></div>
+    <div class="shadowrow" id="shadowrow"></div>
+  </div>
+
+  <div class="card" style="padding-bottom:12px;">
+    <div class="sectitle">近 22 个交易日大盘温度趋势<span class="rt" id="d-trendhead">窗口 = 近 1 个月</span></div>
+    <div class="legend" id="legend"></div>
+    <svg id="trend" width="1108" height="244" viewBox="0 0 1108 244"></svg>
+    <div class="note" id="d-note"></div>
+  </div>
+
+  <div class="card">
+    <div class="sectitle">核心宽基指数收盘表现<span class="rt">红涨绿跌 · <span id="d-idxdate"></span> 收盘</span></div>
+    <div class="idxgrid" id="idxgrid"></div>
+    <div class="note" id="d-idxnote"></div>
+  </div>
+
+  <div class="card">
+    <div class="sectitle">宽基 ETF 申赎资金监控<span class="rt"><span id="d-etfhead">—</span><span id="d-basketdays"></span></span></div>
+    <div id="baskettbl"></div>
+    <div id="etfoverview"></div>
+    <div class="note" id="d-etfnote"></div>
+  </div>
+
+  <div class="card">
+    <div class="sectitle">十条铁律审计与两融杠杆<span class="rt" id="d-advdate">按十条铁律</span></div>
+    <div id="advverdict" style="margin-top:10px;"></div>
+    <div id="advlist" style="margin-top:6px;"></div>
+    <div id="marginchart" style="margin-top:12px;"></div>
+    <div class="note" id="d-advnote"></div>
+  </div>
+
+  <div class="card">
+    <div class="sectitle">隔夜全球快讯<span class="rt" id="d-gnhead">—</span></div>
+    <div id="gnlist" style="margin-top:8px;"></div>
+    <div class="note" id="d-gnnote"></div>
+  </div>
+
+  <div class="footer">
+    <span id="d-footer"></span>
+    <span>Institutional Quant Advisory · A-Share Daily Desk</span>
+  </div>
+</div>
+
+<script>
+const DATA = /*__DATA__*/{};
+const FB_ID = {
+  drawGauge: "gauge", drawFactors: "factorstrip", drawTrend: "trend",
+  drawIdx: "idxgrid", drawEtf: "baskettbl", drawAdvice: "advverdict", drawGn: "gnlist"
+};
+const STATE_COL = { DIDI: "#1D4ED8", NORMAL: "#12805C", HOT: "#D97706", BIBI: "#D93025" };
+
+function fb(fn, msg) {
+  console.error("[xzd-tg-v2] " + fn + " 渲染失败:", msg);
+  const el = document.getElementById(FB_ID[fn]);
+  if (el && !el.innerHTML.trim()) el.innerHTML = '<div class="note">本栏渲染异常，已降级</div>';
+}
+
+(function drawChrome(){ try {
+  if (DATA.mode === "compliant") {
+    const b = document.getElementById("compbanner");
+    b.style.display = "flex";
+    b.className = "compbanner";
+    b.innerHTML = '<span>投顾合规展示模式 · 客观市场温度监测与纪律模型演示，不构成具体买卖邀约或收益保证</span><span>风险敞口演示口径</span>';
+    document.getElementById("d-tmid").textContent = "投顾合规参考模型 · 风险温度监测";
+    document.getElementById("d-fine").textContent = "市场有风险，决策需谨慎；历史信号与量化演示不构成任何收益承诺";
+  }
+  const rb = document.getElementById("readybar");
+  const rd = DATA.readiness || [];
+  rb.innerHTML = rd.map(x => {
+    const cls = x.status === "ok" ? "r-ok" : (x.status === "warn" ? "r-warn" : "r-missing");
+    const dc = x.status === "ok" ? "#16A34A" : (x.status === "warn" ? "#D97706" : "#9CA3AF");
+    return `<span class="rchip ${cls}"><span class="rdot" style="background:${dc}"></span>${x.label}</span>`;
+  }).join("");
+} catch(e){ console.error("[xzd-tg-v2] drawChrome:", e); } })();
+
+/* ---------------- Stitch 极简精密温度表盘 ---------------- */
+(function drawGauge(){ try {
+  const svg = document.getElementById("gauge");
+  const thr = DATA.thr || { p15: 30, hot: 70, p85: 80 };
+  const p15 = Math.max(8, Math.min(40, Number(thr.p15 || 30)));
+  const hot = Math.max(p15 + 12, Math.min(82, Number(thr.hot || 70)));
+  const p85 = Math.max(hot + 4, Math.min(94, Number(thr.p85 || 80)));
+
+  const cx = 160, cy = 156, r = 112, w = 20;
+  const P = (v, rad = r) => {
+    const a = Math.PI * (1 - Math.max(0, Math.min(100, v)) / 100);
+    return [cx + rad * Math.cos(a), cy - rad * Math.sin(a)];
+  };
+  const arc = (a, b, col) => {
+    if (b <= a) return "";
+    const [x1, y1] = P(a), [x2, y2] = P(b);
+    return `<path d="M${x1.toFixed(1)} ${y1.toFixed(1)} A${r} ${r} 0 0 1 ${x2.toFixed(1)} ${y2.toFixed(1)}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="butt"/>`;
+  };
+
+  let s = `<path d="M${P(0)[0].toFixed(1)} ${P(0)[1].toFixed(1)} A${r} ${r} 0 0 1 ${P(100)[0].toFixed(1)} ${P(100)[1].toFixed(1)}" fill="none" stroke="#E5E7EB" stroke-width="${w}" stroke-linecap="butt"/>`;
+  s += arc(0, p15 - 0.8, "#1D4ED8");
+  s += arc(p15 + 0.6, 50 - 0.6, "#60A5FA");
+  s += arc(50 + 0.6, hot - 0.8, "#94A3B8");
+  s += arc(hot + 0.6, p85 - 0.8, "#F59E0B");
+  s += arc(p85 + 0.6, 100, "#D93025");
+
+  for (const [v, lbl] of [[p15, Math.round(p15)], [50, "50"], [hot, Math.round(hot)], [p85, Math.round(p85)]]) {
+    const [tx, ty] = P(v, r + 21);
+    s += `<text x="${tx.toFixed(1)}" y="${(ty + 4).toFixed(1)}" font-size="10.5" fill="#6B7280" text-anchor="middle" font-weight="600">${lbl}°</text>`;
+  }
+
+  const si = (typeof DATA.si === "number") ? DATA.si : 50;
+  const col = STATE_COL[DATA.state] || "#111827";
+  const [nx, ny] = P(si, r - 18);
+  const [bx, by] = P(si, 12);
+  s += `<line x1="${cx}" y1="${cy - 4}" x2="${nx.toFixed(1)}" y2="${ny.toFixed(1)}" stroke="#111827" stroke-width="2.6" stroke-linecap="round"/>`;
+  s += `<circle cx="${cx}" cy="${cy - 4}" r="5.5" fill="#111827" stroke="#FFFFFF" stroke-width="2"/>`;
+  s += `<text x="${cx}" y="${cy + 30}" font-size="34" font-weight="800" fill="#111827" text-anchor="middle" style="font-variant-numeric:tabular-nums;">${si.toFixed(1)}°</text>`;
+  svg.innerHTML = s;
+
+  const zTag = document.getElementById("gzone-tag");
+  const zMap = {
+    DIDI: ["冰点低吸", "#EFF6FF", "#1D4ED8"],
+    NORMAL: ["常温震荡", "#ECFDF5", "#12805C"],
+    HOT: ["偏热防守", "#FFFBEB", "#B45309"],
+    BIBI: ["过热警戒", "#FEF2F2", "#D93025"],
+  };
+  const zm = zMap[DATA.state] || ["常温", "#F3F4F6", "#374151"];
+  zTag.textContent = zm[0]; zTag.style.background = zm[1]; zTag.style.color = zm[2];
+
+  const T = DATA.trend || [];
+  let deltaTxt = "小纵队情绪温度";
+  if (T.length >= 2 && typeof T[T.length - 2].si === "number") {
+    const d = si - T[T.length - 2].si;
+    const dc = d >= 0 ? "#D93025" : "#12805C";
+    deltaTxt = `较昨日 <b style="color:${dc}">${d >= 0 ? '+' : ''}${d.toFixed(1)}°</b>`;
+  }
+  document.getElementById("gaugefaces").innerHTML = deltaTxt;
+} catch(e){ fb("drawGauge", e && e.message); } })();
+
+/* ---------------- 二维体制与四维资产配置 ---------------- */
+(function drawV3Matrix(){ try {
+  const card = document.getElementById("v3card");
+  const reg = DATA.regime, alloc = DATA.allocation;
+  if (!reg || !alloc || !alloc.weights) { if (card) card.style.display = "none"; return; }
+  const RSTYLE = {
+    BULL:  { bg: "#FEF2F2", bd: "#FECACA", fg: "#D93025" },
+    RANGE: { bg: "#FFFBEB", bd: "#FDE68A", fg: "#B45309" },
+    BEAR:  { bg: "#EFF6FF", bd: "#BFDBFE", fg: "#1D4ED8" },
+  };
+  const rs = RSTYLE[reg.code] || RSTYLE.RANGE;
+  const ebMap = { ICE: "冰点机会", NEUTRAL: "情绪中性", HOT: "短线过热", EXTREME: "极度狂热" };
+  const emoTxt = (typeof DATA.emotion_e === "number")
+    ? `纯情绪 E = ${DATA.emotion_e.toFixed(1)}（${ebMap[DATA.emotion_band] || DATA.emotion_band || '—'}）`
+    : "纯情绪 —";
+  const atrC = DATA.atr_cyb || DATA.atr_sh;
+  const atrTxt = (atrC && atrC.trailing_stop_pct)
+    ? `ATR 移动止盈：+8%先卖1/3，余2/3回撤 -${atrC.trailing_stop_pct.toFixed(1)}% 止盈`
+    : "";
+
+  document.getElementById("v3top").innerHTML =
+    `<span class="v3badge" style="background:${rs.bg};color:${rs.fg};border:1px solid ${rs.bd};">体制轴 T：${reg.summary || reg.label}</span>`
+    + `<span class="v3badge" style="background:#F3F4F6;color:#374151;border:1px solid #E5E7EB;">${emoTxt}</span>`
+    + (atrTxt ? `<span class="v3badge" style="background:#ECFDF5;color:#12805C;border:1px solid #A7F3D0;">${atrTxt}</span>` : "");
+
+  const ov = DATA.overnight, erp = DATA.erp, mb = document.getElementById("macrobar");
+  if (mb && (ov || erp)) {
+    const parts = [];
+    if (ov && ov.light) {
+      const oc = ov.tone === "danger" ? "#D93025" : (ov.tone === "good" ? "#12805C" : "#374151");
+      parts.push(`<b style="color:${oc};">${ov.light}</b>`);
+      (ov.items || []).slice(0, 6).forEach(it => {
+        const c = it.pct > 0 ? "#D93025" : (it.pct < 0 ? "#12805C" : "#6B7280");
+        const val = it.key === "usdcnh" ? `${it.price}` : `${it.pct > 0 ? "+" : ""}${Number(it.pct).toFixed(2)}%`;
+        parts.push(`<span class="mchip">${it.name} <span style="color:${c}">${val}</span></span>`);
+      });
+    }
+    if (erp && typeof erp.erp_pct === "number") {
+      const ec = erp.tone === "danger" ? "#D93025" : (erp.tone === "good" ? "#12805C" : "#1D4ED8");
+      parts.push(`<span class="mchip" style="border-color:#BFDBFE;background:#EFF6FF;color:#1E3A8A;">沪深300 ERP <b style="color:${ec}">${erp.erp_pct.toFixed(2)}%</b>（PE ${erp.pe_hs300} · 5年${erp.rank_5y.toFixed(0)}%分位 · ${erp.zone}）</span>`);
+    }
+    mb.innerHTML = `<div class="macrobar">${parts.join("")}</div>`;
+  }
+
+  const W = alloc.weights;
+  const segs = [
+    { k: "div_low",    n: "红利低波", sub: "512890 权益底仓", col: "#111827" },
+    { k: "broad_core", n: "核心宽基", sub: "300 / A500",      col: "#374151" },
+    { k: "growth_cap", n: "限额成长", sub: `双创(波${alloc.vol_cyb_pct || '—'}%)`, col: "#D93025" },
+    { k: "bond_10y",   n: "十年国债", sub: "511260 压舱石",   col: "#1D4ED8" },
+    { k: "gold_etf",   n: "黄金ETF",  sub: alloc.gold_above_ma20 ? "518880 均线上" : "518880 减配态", col: "#D97706" },
+    { k: "cash",       n: "现金选择权", sub: "货基 / 流动性",  col: "#9CA3AF" },
+  ];
+  document.getElementById("allocbar").innerHTML = segs.map(s => {
+    const v = Number(W[s.k] || 0);
+    return v <= 0 ? "" : `<div class="allocseg" style="width:${v}%;background:${s.col};">${v >= 10 ? s.n + ' ' + v + '%' : (v >= 6 ? v + '%' : '')}</div>`;
+  }).join("");
+  document.getElementById("allocgrid").innerHTML = segs.map(s => `<div class="acell">
+      <div class="an"><span class="adot" style="background:${s.col};"></span>${s.n}</div>
+      <div class="av">${Number(W[s.k] || 0)}%</div>
+      <div class="as">${s.sub}</div>
+    </div>`).join("");
+  document.getElementById("d-v3note").textContent =
+    `总配比：权益 ${alloc.equity_total}% + 防御压舱石 ${alloc.defensive_total}% ｜ ${alloc.action_note || ''}`;
+} catch(e){ console.error("[xzd-tg-v2] drawV3Matrix:", e); } })();
+
+/* ---------------- 12大主流行业板块强弱雷达 ---------------- */
+(function drawSectorRadar(){ try {
+  const card = document.getElementById("radarcard"), R = DATA.sector_radar;
+  if (!R || R.unavailable || !(R.rows && R.rows.length)) { if (card) card.style.display = "none"; return; }
+  const mkCol = (cls, titleCol, title, sub, list, emptyTxt) => {
+    const body = (list && list.length)
+      ? list.map(x => {
+          const c1 = x.chg1 >= 0 ? "#D93025" : "#12805C";
+          return `<div class="ritem"><div style="display:flex;justify-content:space-between;"><b>${x.name} <span style="color:#6B7280;font-weight:500;">${x.code}</span></b><b style="color:${c1};">${x.chg1 >= 0 ? '+' : ''}${x.chg1.toFixed(2)}%</b></div><div style="color:#6B7280;font-size:11px;margin-top:1px;">${x.hint || ''}</div></div>`;
+        }).join("")
+      : `<div class="ritem" style="color:#9CA3AF;">${emptyTxt}</div>`;
+    return `<div class="rcol ${cls}"><div class="rh" style="color:${titleCol};"><span>${title}</span><span style="font-size:10.5px;font-weight:500;opacity:.8;">${sub}</span></div>${body}</div>`;
+  };
+  document.getElementById("radarcols").innerHTML =
+    mkCol("rcol-g", "#1D4ED8", "低位刚启动", "左侧潜伏/重点盯", R.low_start, "今日暂无符合「20日低位+5日≤8%温和放量」的行业")
+    + mkCol("rcol-h", "#D93025", "主线强势区", "持仓看移动止盈", R.strong_leaders, "当前无明显主线强势突破行业")
+    + mkCol("rcol-r", "#12805C", "高危回避区", "拥挤/杀跌/超涨", R.avoid, "当前无触发极端拥挤或高位杀跌的行业");
+
+  document.getElementById("radargrid12").innerHTML = R.rows.map(x => {
+    const c1 = x.chg1 >= 0 ? "#D93025" : "#12805C";
+    const c20 = x.chg20 >= 0 ? "#D93025" : "#12805C";
+    const scCol = x.score >= 65 ? "#D93025" : (x.score <= 42 ? "#1D4ED8" : "#111827");
+    const crCol = x.crowd_rank >= 85 ? "#D93025" : (x.crowd_rank <= 25 ? "#1D4ED8" : "#6B7280");
+    return `<div class="rcell12">
+      <div style="display:flex;justify-content:space-between;align-items:baseline;">
+        <span style="font-weight:700;color:#111827;">${x.name}</span>
+        <span style="font-weight:700;color:${c1};font-size:11px;">${x.chg1 >= 0 ? '+' : ''}${x.chg1.toFixed(1)}%</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:4px;">
+        <span style="font-size:16px;font-weight:800;color:${scCol};">${x.score.toFixed(0)}<span style="font-size:10px;font-weight:500;color:#9CA3AF;">分</span></span>
+        <span style="font-size:10.5px;color:#6B7280;">20D <b style="color:${c20}">${x.chg20 >= 0 ? '+' : ''}${x.chg20.toFixed(1)}%</b></span>
+      </div>
+      <div style="display:flex;justify-content:space-between;color:#9CA3AF;font-size:10px;margin-top:3px;">
+        <span>拥挤 <b style="color:${crCol}">${x.crowd_rank.toFixed(0)}%</b></span>
+        <span>${x.code}</span>
+      </div>
+    </div>`;
+  }).join("");
+  document.getElementById("d-radarnote").textContent = R.model_note || "";
+} catch(e){ console.error("[xzd-tg-v2] drawSectorRadar:", e); } })();
+
+/* ---------------- 中长期持仓路线图（3/6/12个月） ---------------- */
+(function drawHorizon(){ try {
+  const card = document.getElementById("horizoncard"), H = DATA.horizon_advice;
+  if (!H || !(H.horizons && H.horizons.length)) { if (card) card.style.display = "none"; return; }
+  const TSTYLE = {
+    good:   { cls: "hcol-good",   bg: "#DCFCE7", fg: "#15803D" },
+    info:   { cls: "hcol-info",   bg: "#DBEAFE", fg: "#1D4ED8" },
+    warn:   { cls: "hcol-warn",   bg: "#FEF3C7", fg: "#B45309" },
+    danger: { cls: "hcol-danger", bg: "#FEE2E2", fg: "#B91C1C" },
+  };
+  document.getElementById("hsum").textContent = "跨周期总览：" + (H.summary || "");
+  document.getElementById("hcols").innerHTML = H.horizons.map(h => {
+    const ts = TSTYLE[h.tone] || TSTYLE.info;
+    const histHtml = h.hist_ref ? `<div class="hhist">${h.hist_ref}</div>` : "";
+    return `<div class="hcol ${ts.cls}">
+      <div class="htop"><span class="htitle">${h.title}</span><span class="hdays">${h.days_label} · 评分 ${Number(h.score).toFixed(0)}</span></div>
+      <div class="hmid">
+        <div><span style="font-size:10.5px;color:#6B7280;display:block;">建议权益仓位区间</span><span class="heq">${h.equity_range}</span></div>
+        <span class="hstance" style="background:${ts.bg};color:${ts.fg};">${h.stance}</span>
+      </div>
+      <div class="hrow"><b>打法：</b>${h.action}</div>
+      <div class="hrow"><b>配置：</b>${h.core_picks}</div>
+      <div class="hrow"><b>提示：</b>${h.avoid_note}</div>
+      <div class="hrow" style="color:#6B7280;font-size:11px;">${h.key_metric}</div>
+      ${histHtml}
+      <div class="hcad">节奏：${h.cadence}</div>
+    </div>`;
+  }).join("");
+
+  const ast = H.assets || [], aEl = document.getElementById("hassets");
+  if (ast.length) {
+    const toneC = { good: "#15803D", info: "#1D4ED8", danger: "#B91C1C", mute: "#6B7280" };
+    const toneBg = { good: "#DCFCE7", info: "#DBEAFE", danger: "#FEE2E2", mute: "#F3F4F6" };
+    const fmtP = v => `<b style="color:${v >= 0 ? '#D93025' : '#12805C'}">${v >= 0 ? '+' : ''}${Number(v).toFixed(1)}%</b>`;
+    aEl.innerHTML = ast.map(a => `<div class="hacell">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <b style="color:#111827;">${a.name} <span style="font-weight:500;color:#9CA3AF;">${a.code}</span></b>
+        <span style="font-size:10px;font-weight:700;padding:1.5px 6px;border-radius:4px;background:${toneBg[a.trend_tone]||'#F3F4F6'};color:${toneC[a.trend_tone]||'#6B7280'};">${a.trend_tag}</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;margin-top:5px;font-size:10.5px;color:#6B7280;">
+        <span>3M ${fmtP(a.ret_3m)}</span><span>6M ${fmtP(a.ret_6m)}</span><span>12M ${fmtP(a.ret_12m)}</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;margin-top:2px;font-size:10px;color:#9CA3AF;">
+        <span>年回撤 ${a.dd250.toFixed(1)}%</span><span>波动 ${a.vol60.toFixed(0)}%</span>
+      </div>
+    </div>`).join("");
+  } else { aEl.style.display = "none"; }
+  document.getElementById("d-hnote").textContent = H.model_note || "";
+} catch(e){ console.error("[xzd-tg-v2] drawHorizon:", e); } })();
+
+/* ---------------- 六因子归因条 & 影子观测 ---------------- */
+(function drawFactors(){ try {
+  const F = DATA.factors || {}, C = DATA.factor_contrib || {};
+  const defs = [
+    { k: "S1", n: "S1 涨停强度", w: "20%", col: "#D93025" },
+    { k: "S2", n: "S2 市场宽度", w: "20%", col: "#12805C" },
+    { k: "S3", n: "S3 量能温度", w: "15%", col: "#D97706" },
+    { k: "S4", n: "S4 客观趋势", w: "20%", col: "#1D4ED8" },
+    { k: "S5", n: "S5 技术动能", w: "15%", col: "#4F46E5" },
+    { k: "S6", n: "S6 杠杆情绪", w: "10%", col: "#111827" },
+  ];
+  document.getElementById("factorstrip").innerHTML = defs.map(d => {
+    const val = F[d.k], ctr = C[d.k], valid = (typeof val === "number");
+    const pct = valid ? Math.max(0, Math.min(100, val * 10)) : 0;
+    return `<div class="fbox">
+      <div class="ft"><span>${d.n}</span><span>${d.w}</span></div>
+      <div class="fv" style="color:${valid ? '#111827' : '#9CA3AF'}">${valid ? val.toFixed(1) : '未计入'}<span style="font-size:11px;font-weight:500;color:#9CA3AF;"> /10</span></div>
+      <div class="fbar"><div class="ffill" style="width:${pct}%;background:${d.col};"></div></div>
+      <div class="fsub">${typeof ctr === "number" ? `贡献 ${ctr.toFixed(1)} 分` : '缺广度降级'}</div>
+    </div>`;
+  }).join("");
+
+  const chips = [];
+  if (DATA.thr_note) chips.push(`<span class="schip">阈值：${DATA.thr_note}</span>`);
+  const z = DATA.z || {};
+  if (z.status) chips.push(`<span class="schip">Z因子(中金)：${z.status}${z.days_since != null ? ' T+' + z.days_since : ''}</span>`);
+  const bf = DATA.broker_flush || {};
+  if (bf.status) chips.push(`<span class="schip">广义券商出清(512880)：${bf.status}${bf.days_since != null ? ' T+' + bf.days_since : ''}</span>`);
+  if (typeof DATA.s1_log === "number") chips.push(`<span class="schip">S1对数去饱和：${DATA.s1_log.toFixed(1)}/10</span>`);
+  const w5 = DATA.weekly_ma5 || {};
+  if (w5.wma5) chips.push(`<span class="schip">周线MA5(${w5.week_end_date.slice(5)}): ${w5.wma5.toFixed(1)} [${w5.status} ${w5.dist_pct >= 0 ? '+' : ''}${w5.dist_pct.toFixed(2)}%]</span>`);
+  const st = DATA.style_spread;
+  if (st) chips.push(`<span class="schip">风格：${st.regime} (${st.large_name} ${st.large_1d >= 0 ? '+' : ''}${st.large_1d}% vs ${st.small_name} ${st.small_1d >= 0 ? '+' : ''}${st.small_1d}%)</span>`);
+  document.getElementById("shadowrow").innerHTML = chips.join("");
+} catch(e){ fb("drawFactors", e && e.message); } })();
+
+/* ---------------- 22日体感走势图 ---------------- */
+(function drawTrend(){ try {
+  const svg = document.getElementById("trend"), T = DATA.trend || [];
+  if (!T.length) { svg.innerHTML = '<text x="554" y="122" font-size="13" fill="#9CA3AF" text-anchor="middle">暂无走势序列</text>'; return; }
+  const thr = DATA.thr || { p15: 30, hot: 70, p85: 80 };
+  const L = 38, R = 1108 - 64, TP = 16, B = 244 - 28, H = B - TP;
+  const y = v => B - H * Math.max(0, Math.min(100, v)) / 100;
+  const slot = (R - L) / T.length, bx = i => L + slot * i + slot / 2;
+  let s = "";
+  for (const g of [20, 40, 60, 80]) {
+    s += `<line x1="${L}" y1="${y(g)}" x2="${R + 44}" y2="${y(g)}" stroke="#EEF0F4" stroke-width="1"/>`;
+    s += `<text x="${L - 6}" y="${y(g) + 4}" font-size="10.5" fill="#9CA3AF" text-anchor="end">${g}°</text>`;
+  }
+  s += `<line x1="${L}" y1="${B}" x2="${R + 44}" y2="${B}" stroke="#D1D5DB" stroke-width="1"/>`;
+  s += `<line x1="${L}" y1="${y(thr.p15)}" x2="${R + 44}" y2="${y(thr.p15)}" stroke="#1D4ED8" stroke-width="1" stroke-dasharray="3 4" opacity="0.4"/>`;
+  s += `<line x1="${L}" y1="${y(thr.hot)}" x2="${R + 44}" y2="${y(thr.hot)}" stroke="#D97706" stroke-width="1" stroke-dasharray="3 4" opacity="0.4"/>`;
+  s += `<line x1="${L}" y1="${y(thr.p85)}" x2="${R + 44}" y2="${y(thr.p85)}" stroke="#D93025" stroke-width="1" stroke-dasharray="3 4" opacity="0.4"/>`;
+
+  T.forEach((d, i) => {
+    if (d.ratio == null) return;
+    const bw = Math.min(14, slot * 0.48), x = bx(i) - bw / 2, yy = y(d.ratio);
+    s += `<rect x="${x.toFixed(1)}" y="${yy.toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(1, B - yy).toFixed(1)}" rx="3" fill="${d.index_up ? '#FCA5A5' : '#6EE7B7'}" opacity="0.45"/>`;
+  });
+
+  const pts = T.map((d, i) => d.si == null ? null : [bx(i).toFixed(1), y(d.si).toFixed(1)]).filter(Boolean);
+  if (pts.length > 1) {
+    s += `<polyline points="${pts.map(p => p.join(',')).join(' ')}" fill="none" stroke="#111827" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>`;
+  }
+  T.forEach((d, i) => {
+    if (d.si == null) return;
+    const dc = STATE_COL[d.state] || d.stateColor || "#111827";
+    s += `<circle cx="${bx(i).toFixed(1)}" cy="${y(d.si).toFixed(1)}" r="5.5" fill="${dc}" stroke="#FFFFFF" stroke-width="2"/>`;
+  });
+
+  const last = T[T.length - 1], lx = bx(T.length - 1), ly = y(last.si), lc = STATE_COL[last.state] || last.stateColor || "#111827";
+  s += `<line x1="${lx + 8}" y1="${ly}" x2="${R + 12}" y2="${ly}" stroke="${lc}" stroke-width="1.2" stroke-dasharray="3 3"/>`;
+  s += `<rect x="${R + 12}" y="${ly - 11}" width="46" height="22" rx="6" fill="${lc}"/>`;
+  s += `<text x="${R + 35}" y="${ly + 4}" font-size="11.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">${last.si.toFixed(1)}°</text>`;
+
+  const every = Math.max(2, Math.round(T.length / 7)), idxs = [];
+  for (let i = 0; i < T.length; i += every) idxs.push(i);
+  if (!idxs.includes(T.length - 1)) idxs.push(T.length - 1);
+  idxs.forEach(i => {
+    const d = T[i].date.slice(5).replace("-", "/"), hotDay = i === T.length - 1;
+    s += `<text x="${bx(i)}" y="${B + 16}" font-size="10.5" fill="${hotDay ? '#111827' : '#9CA3AF'}" text-anchor="middle" font-weight="${hotDay ? 700 : 500}">${d}</text>`;
+  });
+  svg.innerHTML = s;
+
+  const lg = [["#1D4ED8","冰点·看多"],["#12805C","常温"],["#D97706","偏热"],["#D93025","过热·看空"]];
+  let h = lg.map(x => `<span class="li"><span class="dot" style="background:${x[0]}"></span>${x[1]}</span>`).join("");
+  h += `<span class="li"><span class="bar" style="background:#FCA5A5"></span><span class="bar" style="background:#6EE7B7"></span>底柱=上涨占比(红涨绿跌)</span>`;
+  h += `<span class="rt">序列：${T[0].date.slice(5).replace("-","/")} ~ ${DATA.dataDateShort} (${T.length}日)</span>`;
+  document.getElementById("legend").innerHTML = h;
+  document.getElementById("d-trendhead").textContent = `窗口 = 近 ${T.length} 个交易日（v2.0-open 全同源）`;
+} catch(e){ fb("drawTrend", e && e.message); } })();
+
+/* ---------------- 指数栏目 ---------------- */
+(function drawIdx(){ try {
+  document.getElementById("d-idxdate").textContent = DATA.dataDateShort || DATA.dateShort;
+  const g = document.getElementById("idxgrid"), list = DATA.indices || [];
+  g.innerHTML = list.length ? list.map(x => {
+    const col = x.pct >= 0 ? "#D93025" : "#12805C";
+    return `<div class="idx"><div class="n">${x.name}</div>
+      <div class="row2"><span class="c">${Number(x.close).toFixed(2)}</span>
+      <span class="p" style="color:${col}">${x.pct >= 0 ? "+" : ""}${Number(x.pct).toFixed(2)}%</span></div></div>`;
+  }).join("") : '<div class="note">指数收盘数据缺失</div>';
+  document.getElementById("d-idxnote").textContent = DATA.idx_note || "";
+} catch(e){ fb("drawIdx", e && e.message); } })();
+
+/* ---------------- 宽基 ETF 栏目 ---------------- */
+(function drawEtf(){ try {
+  const B = DATA.etf_basket;
+  document.getElementById("d-etfhead").textContent = DATA.etf_head || "宽基 ETF 监控";
+  if (!B || !B.dates || !B.dates.length) {
+    document.getElementById("baskettbl").innerHTML = '<div class="note">ETF 篮子数据暂未取得，本栏降级</div>';
+  } else {
+    const ORDER = ["SZ50","HS300","CSI500","A500","CYB","KC50"];
+    const keys = ORDER.filter(k => B.baskets && B.baskets[k]), dates = B.dates;
+    const fmt = v => (v > 0 ? "+" : "") + Number(v).toFixed(1), cls = v => v > 0 ? "pos" : (v < 0 ? "neg" : "");
+    let maxAbs = 0.01;
+    keys.forEach(k => dates.forEach(d => { const v = ((B.baskets[k].daily || {})[d] || {}).net_yi; if (typeof v === "number") maxAbs = Math.max(maxAbs, Math.abs(v)); }));
+
+    let h = '<table class="btable"><thead><tr><th>日期</th>';
+    keys.forEach(k => { const b = B.baskets[k]; h += `<th>${b.name}<span class="sub">${b.etf_count || 0}只</span></th>`; });
+    h += '<th>总计</th></tr></thead><tbody>';
+    [...dates].reverse().forEach(d => {
+      h += `<tr><td>${d.slice(5).replace("-", "/")}</td>`;
+      keys.forEach(k => {
+        const v = ((B.baskets[k].daily || {})[d] || {}).net_yi;
+        if (typeof v !== "number") h += '<td style="color:#9CA3AF;font-size:11px;">待结算</td>';
+        else { const w = Math.max(2, Math.round(Math.abs(v) / maxAbs * 40)); h += `<td class="${cls(v)}"><span class="bar" style="width:${w}px;background:${v > 0 ? '#D93025' : '#12805C'}"></span>${fmt(v)}</td>`; }
+      });
+      const tv = (B.day_total && typeof B.day_total[d] === "number") ? B.day_total[d] : null;
+      h += (tv === null) ? '<td style="color:#9CA3AF;font-weight:700;">—</td></tr>' : `<td class="${cls(tv)}" style="font-weight:700;">${fmt(tv)}</td></tr>`;
+    });
+    h += '<tr class="sumrow"><td>合计</td>';
+    keys.forEach(k => { const t = B.baskets[k].total_yi; h += (typeof t === "number") ? `<td class="${cls(t)}">${fmt(t)}</td>` : '<td style="color:#9CA3AF;">—</td>'; });
+    const gt = (typeof B.grand_total_yi === "number") ? B.grand_total_yi : null;
+    h += (gt === null) ? '<td style="color:#9CA3AF;font-weight:800;">—</td></tr>' : `<td class="${cls(gt)}" style="font-weight:800;">${gt > 0 ? "+" : ""}${gt.toFixed(1)}</td></tr>`;
+    h += '</tbody></table>';
+    document.getElementById("baskettbl").innerHTML = h;
+    document.getElementById("d-basketdays").textContent = `（近${B.days}日 · 亿元）`;
+  }
+  const ov = (B && B.etf_overview) || [];
+  if (ov.length) {
+    document.getElementById("etfoverview").innerHTML = '<div class="ovstrip">' + ov.map(r => {
+      const p = (typeof r.chgPct === "number") ? r.chgPct : 0, col = p >= 0 ? "#D93025" : "#12805C";
+      const vr = (typeof r.vol_ratio === "number") ? ` · ${r.vol_ratio.toFixed(2)}×` : "";
+      return `<div class="ovcell"><div style="color:#4B5563;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${r.name}</div>
+        <div style="margin-top:3px;"><b style="color:${col}">${p >= 0 ? "+" : ""}${p.toFixed(2)}%</b> · ${r.turnover_yi ? r.turnover_yi.toFixed(1) + '亿' : '—'}${vr}</div></div>`;
+    }).join("") + '</div>';
+  }
+  document.getElementById("d-etfnote").textContent = DATA.etf_note || "";
+} catch(e){ fb("drawEtf", e && e.message); } })();
+
+/* ---------------- 今日操作提示栏目 ---------------- */
+(function drawAdvice(){ try {
+  const A = DATA.advice, verdictEl = document.getElementById("advverdict"), listEl = document.getElementById("advlist");
+  if (!A || !A.items) { verdictEl.innerHTML = '<div class="note">操作提示数据缺失</div>'; return; }
+  const LV = {
+    danger: { bg: "#FEF2F2", bd: "#FECACA", fg: "#B91C1C" },
+    warn:   { bg: "#FFFBEB", bd: "#FDE68A", fg: "#B45309" },
+    good:   { bg: "#ECFDF5", bd: "#A7F3D0", fg: "#12805C" },
+    info:   { bg: "#EFF6FF", bd: "#BFDBFE", fg: "#1D4ED8" },
+    mute:   { bg: "#F9FAFB", bd: "#E5E7EB", fg: "#4B5563" },
+  };
+  const vTone = LV[A.verdict_tone] || LV.mute;
+  verdictEl.innerHTML = `<div style="background:${vTone.bg};border:1px solid ${vTone.bd};border-left:3.5px solid ${vTone.fg};border-radius:8px;padding:10px 14px;font-size:13.5px;font-weight:700;color:${vTone.fg};line-height:1.55;">${A.verdict}</div>`;
+
+  listEl.innerHTML = A.items.map(it => {
+    const c = LV[it.level] || LV.info;
+    return `<div style="display:flex;align-items:flex-start;gap:10px;padding:8px 2px;border-bottom:1px solid #F3F4F6;">
+      <span style="flex:none;width:8px;height:8px;border-radius:50%;background:${c.fg};margin-top:6px;"></span>
+      <div style="flex:1;">
+        <div style="font-size:13px;font-weight:700;color:${c.fg};margin-bottom:2px;">${it.title}</div>
+        <div style="font-size:12px;color:#374151;line-height:1.6;">${it.text}</div>
+      </div>
+    </div>`;
+  }).join("");
+
+  (function drawMargin(){
+    const M = A.margin, host = document.getElementById("marginchart");
+    if (!M || !M.series_60d || M.series_60d.length < 5) { host.innerHTML = ""; return; }
+    const S = M.series_60d, vals = S.map(x => x.total), mx = Math.max(...vals), mn = Math.min(...vals);
+    const W = 1106, H = 104, PL = 48, PR = 10, PT = 10, PB = 20, iw = W - PL - PR, ih = H - PT - PB;
+    const px = i => PL + (i / (S.length - 1)) * iw, py = v => PT + (1 - (v - mn) / (mx - mn || 1)) * ih;
+    const d = S.map((x, i) => (i ? "L" : "M") + px(i).toFixed(1) + " " + py(x.total).toFixed(1)).join(" ");
+    const sorted = [...vals].sort((a, b) => a - b), q = f => sorted[Math.floor((sorted.length - 1) * f)];
+    const y25 = py(q(0.25)), y75 = py(q(0.75)), cur = vals[vals.length - 1];
+    const curColor = (M.tone === "danger") ? "#D93025" : (M.tone === "warn" ? "#D97706" : (M.tone === "good" ? "#12805C" : "#1D4ED8"));
+    host.innerHTML = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" style="display:block;">
+      <rect x="${PL}" y="${PT}" width="${iw}" height="${ih}" fill="#FAFBFD" stroke="#E6E9EF" rx="6"/>
+      <line x1="${PL}" y1="${y75.toFixed(1)}" x2="${W - PR}" y2="${y75.toFixed(1)}" stroke="#FCD34D" stroke-dasharray="4 3" stroke-width="1"/>
+      <line x1="${PL}" y1="${y25.toFixed(1)}" x2="${W - PR}" y2="${y25.toFixed(1)}" stroke="#6EE7B7" stroke-dasharray="4 3" stroke-width="1"/>
+      <text x="${PL - 6}" y="${(y75 - 2).toFixed(1)}" text-anchor="end" font-size="9.5" fill="#B45309">75%</text>
+      <text x="${PL - 6}" y="${(y25 - 2).toFixed(1)}" text-anchor="end" font-size="9.5" fill="#12805C">25%</text>
+      <text x="${PL - 6}" y="${(py(mx) + 3).toFixed(1)}" text-anchor="end" font-size="9.5" fill="#9CA3AF">${mx.toFixed(2)}</text>
+      <text x="${PL - 6}" y="${(py(mn) + 3).toFixed(1)}" text-anchor="end" font-size="9.5" fill="#9CA3AF">${mn.toFixed(2)}</text>
+      <path d="${d}" fill="none" stroke="${curColor}" stroke-width="2" stroke-linejoin="round"/>
+      <circle cx="${px(S.length - 1).toFixed(1)}" cy="${py(cur).toFixed(1)}" r="3.5" fill="${curColor}"/>
+      <text x="${PL}" y="${H - 4}" font-size="9.5" fill="#9CA3AF">${S[0].date.slice(5).replace("-", "/")}</text>
+      <text x="${W - PR}" y="${H - 4}" text-anchor="end" font-size="9.5" fill="#9CA3AF">${S[S.length - 1].date.slice(5).replace("-", "/")}</text>
+      <text x="${PL + iw / 2}" y="${H - 4}" text-anchor="middle" font-size="9.5" fill="#4B5563">两市融资余额（万亿）· 近1年分位 ${M.rank_1y != null ? M.rank_1y + '%' : '—'} · 杠杆率 ${M.leverage_ratio_pct != null ? M.leverage_ratio_pct + '%' : '—'}</text>
+    </svg>`;
+  })();
+
+  document.getElementById("d-advdate").textContent = `按十条铁律 · 仓位上限 ${A.position_cap}%`;
+  document.getElementById("d-advnote").textContent =
+    "铁律：①高位不抄底、买没涨过的 ②跟GJD，卖出快买入分批 ③大阴线+ETF分时拉锯=逐步清仓 ④必须会卖、永不满仓、抄底仓+5~8%就走 ⑤一年机会不多、少操作 ⑥仓位按情绪状态映射 ⑦融资余额看顶部 ⑧价涨量缩=涨不动 ⑨融资买入占比看热度 ⑩假红盘背离停加仓";
+} catch(e){ fb("drawAdvice", e && e.message); } })();
+
+/* ---------------- 全球新闻看点 ---------------- */
+(function drawGn(){ try {
+  const el = document.getElementById("gnlist"), items = DATA.global_news || [];
+  el.innerHTML = items.length ? items.map((n, i) => {
+    const toneCol = n.tone === "positive" ? "#D93025" : (n.tone === "negative" ? "#12805C" : "#6B7280");
+    const meta = [];
+    if (n.src) meta.push(`<span>${n.src}</span>`);
+    if (n.region) meta.push(`<span style="background:#F3F4F6;border-radius:4px;padding:1px 6px;color:#4B5563;">${n.region}</span>`);
+    if (n.tone_short && n.tone_short !== "-") meta.push(`<span>方向 <b style="color:${toneCol}">${n.tone_short}</b></span>`);
+    if (typeof n.impact === "number") meta.push(`<span>影响力 ${n.impact.toFixed(1)}</span>`);
+    if (n.date) meta.push(`<span>${String(n.date).slice(5)}</span>`);
+    return `<div style="display:flex;align-items:flex-start;gap:10px;padding:7px 2px;border-bottom:1px solid #F3F4F6;">
+      <span style="flex:none;width:20px;height:20px;border-radius:5px;background:#F3F4F6;color:#374151;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;margin-top:1px;font-variant-numeric:tabular-nums;">${i + 1}</span>
+      <div style="flex:1;">
+        <div style="font-size:13px;font-weight:600;color:#111827;line-height:1.45;">${n.title}</div>
+        <div style="margin-top:3px;font-size:11px;color:#6B7280;display:flex;gap:8px;flex-wrap:wrap;">${meta.join("")}</div>
+      </div>
+    </div>`;
+  }).join("") : '<div class="note">今日全球新闻看点数据缺失</div>';
+  document.getElementById("d-gnhead").textContent = DATA.gn_head || "要闻速递";
+  document.getElementById("d-gnnote").textContent = DATA.gn_note || "";
+} catch(e){ fb("drawGn", e && e.message); } })();
+
+(function drawHeaderAndFooter(){ try {
+  document.getElementById("d-date").textContent = (DATA.dataDate || "") + " 收盘 · 出卡 " + (DATA.dateShort || "");
+  document.getElementById("d-replay").innerHTML = `<span>${DATA.replay || ""}</span><span class="fine2">仅滴滴滴/哔哔哔计入</span>`;
+  const pa = document.getElementById("d-pilla");
+  pa.textContent = DATA.pillA || "";
+  pa.style.background = STATE_COL[DATA.state] || "#111827";
+  const pb = document.getElementById("d-pillb");
+  pb.textContent = (DATA.pillB || "").replace(/[^\u4e00-\u9fa5A-Za-z0-9·\s]/g, "").trim() || DATA.pillB || "";
+  pb.style.background = "#F3F4F6"; pb.style.color = "#111827"; pb.style.border = "1px solid #E5E7EB";
+  document.getElementById("d-pillc").textContent = DATA.pillC || "";
+  document.getElementById("d-why").textContent = DATA.why || "";
+  document.getElementById("d-how").innerHTML = DATA.how || "";
+  document.getElementById("d-warn").textContent = DATA.warn || "";
+  document.getElementById("d-note").textContent = DATA.trend_note || "";
+  document.getElementById("d-footer").textContent = DATA.footer || "";
+} catch(e){ console.error("[xzd-tg-v2] drawHeaderAndFooter:", e); } })();
+</script>
+</body>
+</html>

@@ -1,0 +1,110 @@
+{
+  "algo_version": "v2.0-open",
+  "default_mode": "personal",
+  "weights": {
+    "S1": 0.20,
+    "S2": 0.20,
+    "S3": 0.15,
+    "S4": 0.20,
+    "S5": 0.15,
+    "S6": 0.10
+  },
+  "prior_thresholds": {
+    "p15": 30.0,
+    "hot": 70.0,
+    "p85": 80.0
+  },
+  "calibration": {
+    "min_samples": 20,
+    "full_samples": 120,
+    "window_days": 250,
+    "guardrails": {
+      "p15": [22.0, 38.0],
+      "hot": [60.0, 75.0],
+      "p85": [72.0, 86.0]
+    }
+  },
+  "state_palette": {
+    "DIDI": {"label": "滴滴滴·看多翻转", "color": "#2E7DD1", "emoji": "🥶"},
+    "NORMAL": {"label": "正常", "color": "#2E9E62", "emoji": "😐"},
+    "HOT": {"label": "过热", "color": "#F08519", "emoji": "😬"},
+    "BIBI": {"label": "哔哔哔·看空", "color": "#E23B3B", "emoji": "🥵"}
+  },
+  "market_close_hhmm": "15:05",
+  "indices": [
+    {"key": "sh000001", "name": "上证指数", "secid": "1.000001"},
+    {"key": "sz399001", "name": "深证成指", "secid": "0.399001"},
+    {"key": "sz399006", "name": "创业板指", "secid": "0.399006"},
+    {"key": "sh000688", "name": "科创50", "secid": "1.000688"},
+    {"key": "bj899050", "name": "北证50", "secid": "0.899050"},
+    {"key": "csi931643", "name": "双创50", "secid": "2.931643"}
+  ],
+  "shadow_symbols": {
+    "broker": {"code": "sh601995", "name": "中金公司", "secid": "1.601995"},
+    "broker_etf": {"code": "sh512880", "name": "证券ETF", "secid": "1.512880"},
+    "large_cap": {"code": "sh000300", "name": "沪深300", "secid": "1.000300"},
+    "small_cap": {"code": "sh000852", "name": "中证1000", "secid": "1.000852"},
+    "div_low": {"code": "sh512890", "name": "红利低波ETF", "secid": "1.512890"},
+    "bond_10y": {"code": "sh511260", "name": "十年国债ETF", "secid": "1.511260"},
+    "gold_etf": {"code": "sh518880", "name": "黄金ETF", "secid": "1.518880"}
+  },
+  "sector_etfs": [
+    {"key": "sh512480", "name": "半导体", "secid": "1.512480"},
+    {"key": "sh515880", "name": "通信CPO", "secid": "1.515880"},
+    {"key": "sh515070", "name": "人工智能", "secid": "1.515070"},
+    {"key": "sh515030", "name": "新能源车", "secid": "1.515030"},
+    {"key": "sh512010", "name": "医药", "secid": "1.512010"},
+    {"key": "sh512690", "name": "消费酒", "secid": "1.512690"},
+    {"key": "sh512880", "name": "券商", "secid": "1.512880"},
+    {"key": "sh512800", "name": "银行", "secid": "1.512800"},
+    {"key": "sh512660", "name": "军工", "secid": "1.512660"},
+    {"key": "sh512400", "name": "有色金属", "secid": "1.512400"},
+    {"key": "sh512890", "name": "红利低波", "secid": "1.512890"},
+    {"key": "sh518880", "name": "黄金", "secid": "1.518880"}
+  ],
+  "v3_strategy": {
+    "version": "v3.2-horizon",
+    "hysteresis_days": 3,
+    "rebalance_deadband_pct": 10.0,
+    "cyb_vol_budget": 0.16,
+    "rule1_max_chg5_pct": 8.0,
+    "rule1_max_ma5_bias_pct": 5.0,
+    "gjd_redemption_1d_yi": -100.0,
+    "gjd_redemption_3d_yi": -150.0,
+    "gjd_redemption_cap_penalty": 15,
+    "atr_trailing_mult": 1.8,
+    "regime_matrix": {
+      "BULL":  {"ICE": 80, "NEUTRAL": 75, "HOT": 70, "EXTREME": 55},
+      "RANGE": {"ICE": 65, "NEUTRAL": 50, "HOT": 35, "EXTREME": 30},
+      "BEAR":  {"ICE": 35, "NEUTRAL": 20, "HOT": 15, "EXTREME": 15}
+    }
+  },
+  "etf_baskets": [
+    {"key": "SZ50", "name": "上证50", "anchor": "510050", "members": [{"code": "510050", "market": "SH", "name": "上证50ETF华夏"}, {"code": "510100", "market": "SH", "name": "上证50ETF易方达"}]},
+    {"key": "HS300", "name": "沪深300", "anchor": "510300", "members": [{"code": "510300", "market": "SH", "name": "沪深300ETF华泰柏瑞"}, {"code": "510310", "market": "SH", "name": "沪深300ETF易方达"}, {"code": "510330", "market": "SH", "name": "沪深300ETF华夏"}, {"code": "159919", "market": "SZ", "name": "沪深300ETF嘉实"}]},
+    {"key": "CSI500", "name": "中证500", "anchor": "510500", "members": [{"code": "510500", "market": "SH", "name": "中证500ETF南方"}, {"code": "510510", "market": "SH", "name": "中证500ETF广发"}]},
+    {"key": "A500", "name": "中证A500", "anchor": "563360", "members": [{"code": "563360", "market": "SH", "name": "A500ETF华泰柏瑞"}, {"code": "512050", "market": "SH", "name": "A500ETF华夏"}]},
+    {"key": "CYB", "name": "创业板指", "anchor": "159915", "members": [{"code": "159915", "market": "SZ", "name": "创业板ETF易方达"}]},
+    {"key": "KC50", "name": "科创50", "anchor": "588000", "members": [{"code": "588000", "market": "SH", "name": "科创50ETF华夏"}, {"code": "588080", "market": "SH", "name": "科创板50ETF易方达"}]}
+  ],
+  "sector_noise_exact": [
+    "转融券标的", "纳入富时罗素", "纳入MSCI", "深股通", "沪股通", "融资融券",
+    "标普道琼斯A股", "MSCI中国", "富时罗素", "陆股通", "证金持股", "汇金持股",
+    "昨日涨停", "昨日连板", "昨日触板", "次新股", "新股与次新股", "高送转",
+    "ST板块", "摘帽概念", "预盈预增", "预亏预减", "破净股", "低价股", "高价股",
+    "机构重仓", "基金重仓", "QFII重仓", "社保重仓", "股权转让", "并购重组",
+    "参股新三板", "创投", "参股保险", "参股券商", "参股银行", "央企改革",
+    "地方国资改革", "沪企改革", "深圳国资改革", "MSCI概念", "富时罗素概念",
+    "昨日涨停_含一字", "昨日连板_含一字", "百元股", "标准普尔", "HS300_", "上证50_",
+    "中证500_", "上证180_", "深成500", "深证100R", "创业板综", "科创50_"
+  ],
+  "sector_noise_keywords": [
+    "标的", "成份股", "重仓", "持股", "融资", "股通", "涨停",
+    "连板", "触板", "破净", "摘帽", "预盈", "预亏", "高送转", "百元", "低价", "含一字"
+  ],
+  "render": {
+    "width": 1200,
+    "trend_window": 22,
+    "news_topk": 8
+  }
+}
